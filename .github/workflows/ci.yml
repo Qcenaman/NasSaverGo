@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
+        # Release builds start clean: no Gradle cache to poison.
+        with: { cache-disabled: true }
       - name: Unit tests and release build
         run: ./gradlew :app:testDebugUnitTest :app:assembleRelease --no-daemon --console=plain
       - name: Name the APK

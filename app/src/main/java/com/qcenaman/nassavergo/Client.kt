@@ -4,6 +4,7 @@ import com.qcenaman.nassavergo.core.Go
 import org.json.JSONObject
 import java.io.IOException
 import java.io.InputStream
+import java.io.OutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
@@ -71,17 +72,7 @@ class Client(private val addresses: List<String>, private val auth: String) {
         // Chunked: some apps report a wrong size for what they share.
         c.setChunkedStreamingMode(CHUNK)
         try {
-            c.outputStream.use { out ->
-                val buf = ByteArray(CHUNK)
-                var sent = 0L
-                while (true) {
-                    val n = input.read(buf)
-                    if (n < 0) break
-                    out.write(buf, 0, n)
-                    sent += n
-                    progress(sent)
-                }
-            }
+            c.outputStream.use { copy(input, it, progress) }
             if (c.responseCode !in 200..299) throw IOException(error(c))
         } finally {
             c.disconnect()
@@ -100,6 +91,18 @@ class Client(private val addresses: List<String>, private val auth: String) {
             return JSONObject(c.inputStream.bufferedReader().readText()).optString("mac")
         } finally {
             c.disconnect()
+        }
+    }
+
+    private fun copy(input: InputStream, out: OutputStream, progress: (Long) -> Unit) {
+        val buf = ByteArray(CHUNK)
+        var sent = 0L
+        while (true) {
+            val n = input.read(buf)
+            if (n < 0) return
+            out.write(buf, 0, n)
+            sent += n
+            progress(sent)
         }
     }
 

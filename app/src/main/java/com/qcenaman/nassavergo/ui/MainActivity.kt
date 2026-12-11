@@ -4,7 +4,6 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.DownloadManager
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -206,13 +205,10 @@ class MainActivity : Activity() {
                 .addCategory(Intent.CATEGORY_OPENABLE)
                 .setType("*/*")
                 .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.mode == FileChooserParams.MODE_OPEN_MULTIPLE)
-            return try {
-                startActivityForResult(Intent.createChooser(pick, "Upload to NasSaver"), PICK)
-                true
-            } catch (e: ActivityNotFoundException) {
-                files = null
-                false
-            }
+            // No file picker on the phone: tell the page nothing was picked.
+            return runCatching { startActivityForResult(Intent.createChooser(pick, "Upload to NasSaver"), PICK) }
+                .onFailure { files = null }
+                .isSuccess
         }
 
         override fun onShowCustomView(view: View, callback: CustomViewCallback) = enterFull(view, callback)

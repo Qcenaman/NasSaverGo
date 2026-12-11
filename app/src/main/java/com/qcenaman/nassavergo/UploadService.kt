@@ -53,9 +53,9 @@ class UploadService : Service() {
         val (client, base) = Account(this).reach()
         val failed = mutableListOf<String>()
         uris.forEachIndexed { i, uri ->
-            val (name, size) = describe(uri)
-            runCatching { one(client, base, dir, uri, name, size, "${i + 1}/${uris.size}") }
-                .onFailure { failed += "$name: ${it.message}" }
+            val item = describe(uri)
+            runCatching { one(client, base, dir, item, "${i + 1}/${uris.size}") }
+                .onFailure { failed += "${item.name}: ${it.message}" }
         }
         val ok = uris.size - failed.size
         return when {
@@ -65,34 +65,36 @@ class UploadService : Service() {
         }
     }
 
-    private fun one(client: Client, base: String, dir: String, uri: Uri, name: String, size: Long, which: String) {
-        val target = Go.join(dir, Go.freeName(Go.safeName(name)) { client.exists(base, Go.join(dir, it)) })
+    /** A shared file: [size] is -1 when the sharing app doesn't say. */
+    private class Item(val uri: Uri, val name: String, val size: Long)
+
+    private fun one(client: Client, base: String, dir: String, item: Item, which: String) {
+        val target = Go.join(dir, Go.freeName(Go.safeName(item.name)) { client.exists(base, Go.join(dir, it)) })
         var last = 0L
-        val input = contentResolver.openInputStream(uri) ?: throw IOException("can't read it")
+        val input = contentResolver.openInputStream(item.uri) ?: throw IOException("can't read it")
         input.use {
             client.upload(base, target, it) { sent ->
                 val now = SystemClock.uptimeMillis()
                 if (now - last >= NOTE_EVERY_MS) {
                     last = now
-                    val pct = if (size > 0) (sent * 100 / size).toInt().coerceIn(0, 100) else -1
-                    notes.notify(WORKING, working("Uploading $which to NasSaver", name, pct))
+                    val pct = if (item.size > 0) (sent * 100 / item.size).toInt().coerceIn(0, 100) else -1
+                    notes.notify(WORKING, working("Uploading $which to NasSaver", item.name, pct))
                 }
             }
         }
     }
 
-    /** The shared file's name and size (-1 when unknown). */
-    private fun describe(uri: Uri): Pair<String, Long> {
+    private fun describe(uri: Uri): Item {
         runCatching {
             contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
                 val n = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)
                 val s = c.getColumnIndex(OpenableColumns.SIZE)
                 if (c.moveToFirst() && n >= 0 && !c.getString(n).isNullOrBlank()) {
-                    return c.getString(n) to if (s >= 0 && !c.isNull(s)) c.getLong(s) else -1L
+                    return Item(uri, c.getString(n), if (s >= 0 && !c.isNull(s)) c.getLong(s) else -1L)
                 }
             }
         }
-        return (uri.lastPathSegment?.substringAfterLast('/') ?: "file") to -1L
+        return Item(uri, uri.lastPathSegment?.substringAfterLast('/') ?: "file", -1L)
     }
 
     private fun working(title: String, text: String?, pct: Int): Notification =
