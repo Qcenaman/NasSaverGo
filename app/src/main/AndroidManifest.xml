@@ -6,6 +6,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
+    <!-- The can't-connect screen opens Tailscale. -->
+    <queries>
+        <package android:name="com.tailscale.ipn" />
+    </queries>
+
     <!-- NasSaver speaks plain HTTP at home and over Tailscale (which encrypts it), so cleartext is allowed. -->
     <application
         android:allowBackup="false"

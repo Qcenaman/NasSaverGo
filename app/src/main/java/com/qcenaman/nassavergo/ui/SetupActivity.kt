@@ -30,7 +30,7 @@ class SetupActivity : Activity() {
         user = field("Username", InputType.TYPE_CLASS_TEXT).apply { setText(account.user) }
         pass = field(if (saved) "Saved (leave empty to keep it)" else "Password", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
         home = field("192.168.1.108:8080", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI).apply { setText(account.addresses.getOrNull(0)) }
-        away = field("afonsinho-tv:8080", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI).apply { setText(account.addresses.getOrNull(1)) }
+        away = field("afonsinho-tv.tail90c428.ts.net:8080", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI).apply { setText(account.addresses.getOrNull(1)) }
         status = text("", 15f, Ui.BAD)
         val note = intent.getStringExtra(EXTRA_NOTE)
         val save = button("Save and connect").apply { setOnClickListener { save() } }
@@ -72,7 +72,7 @@ class SetupActivity : Activity() {
         val name = user.text.toString().trim()
         val password = pass.text.toString().ifEmpty { account.password.orEmpty() }
         val problem = when {
-            addresses.isEmpty() || addresses.size != typed.size -> "Check the addresses: like 192.168.1.108:8080 or afonsinho-tv:8080"
+            addresses.isEmpty() || addresses.size != typed.size -> "Check the addresses: like 192.168.1.108:8080 or afonsinho-tv.tail90c428.ts.net:8080"
             name.isEmpty() || password.isEmpty() -> "Enter the username and password."
             else -> null
         }

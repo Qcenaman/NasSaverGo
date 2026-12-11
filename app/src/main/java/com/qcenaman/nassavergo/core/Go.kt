@@ -8,8 +8,8 @@ import java.util.Base64
 object Go {
     const val DEFAULT_PORT = 8080
 
-    /** The TV at home first, then over Tailscale. */
-    val DEFAULT_ADDRESSES = listOf("http://192.168.1.108:8080", "http://afonsinho-tv:8080")
+    /** The TV at home first, then over Tailscale (by its full name: phones don't resolve the short one). */
+    val DEFAULT_ADDRESSES = listOf("http://192.168.1.108:8080", "http://afonsinho-tv.tail90c428.ts.net:8080")
 
     private val STAR = Regex("filename\\*\\s*=\\s*UTF-8''([^;]+)", RegexOption.IGNORE_CASE)
     private val PLAIN = Regex("filename\\s*=\\s*\"([^\"]+)\"", RegexOption.IGNORE_CASE)

@@ -229,6 +229,12 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun settings() = runOnUiThread { openSetup(null) }
+
+        @JavascriptInterface
+        fun tailscale() = runOnUiThread {
+            val open = packageManager.getLaunchIntentForPackage(TAILSCALE)
+            if (open != null) startActivity(open) else Toast.makeText(this@MainActivity, "Tailscale isn't installed", Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun problemPage(msg: String) = """<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -236,6 +242,7 @@ class MainActivity : Activity() {
 <div style="padding:24px;max-width:420px;text-align:center"><h2>Can't reach NasSaver</h2><p style="color:#9ca3af">${esc(msg)}</p>
 <p style="color:#9ca3af">At home, check the Wi-Fi. Away, check that Tailscale is on.</p>
 <p><button onclick="NasSaverApp.retry()" style="$BUTTON;background:#2563eb;color:#fff">Try again</button></p>
+<p><button onclick="NasSaverApp.tailscale()" style="$BUTTON;background:transparent;color:#e5e7eb">Open Tailscale</button></p>
 <p><button onclick="NasSaverApp.settings()" style="$BUTTON;background:transparent;color:#e5e7eb">Login and addresses</button></p></div>"""
 
     private fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
@@ -243,6 +250,7 @@ class MainActivity : Activity() {
     companion object {
         private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         private const val PICK = 7
+        private const val TAILSCALE = "com.tailscale.ipn"
         private const val BUTTON = "font:inherit;padding:10px 20px;border:1px solid #2563eb;border-radius:8px"
     }
 }
