@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NasSaver Go</string>
+    <string name="wake_pc">Wake PC</string>
+    <string name="open_nassaver">Open NasSaver</string>
+    <string name="widget_desc">Open NasSaver or wake your PC</string>
+    <string name="login_short">Login</string>
+    <string name="login_long">Login and addresses</string>
+</resources>

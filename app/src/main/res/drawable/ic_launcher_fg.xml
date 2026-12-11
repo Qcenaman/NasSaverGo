@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A drive with a play-forward arrow: NasSaver on the go. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M37,38h34a7,7 0,0 1,7 7v18a7,7 0,0 1,-7 7h-34a7,7 0,0 1,-7 -7v-18a7,7 0,0 1,7 -7z" />
+    <path
+        android:fillColor="#2563EB"
+        android:pathData="M47,46v16l13,-8z" />
+    <path
+        android:fillColor="#93C5FD"
+        android:pathData="M66,51a3,3 0,1 1,0 6a3,3 0,1 1,0 -6z" />
+</vector>
